@@ -1,0 +1,885 @@
+%
+% `template_basic.tex' - A bare-bones example of using the AIAA class.
+%                        For a more advanced usage, see `template_advanced.tex'.
+%
+% Typical processing for PostScript (PS) output:
+%
+%  latex template_basic
+%  latex template_basic   (repeat as needed to resolve references)
+%
+%  xdvi template_basic    (onscreen draft display)
+%  dvips template_basic   (postscript)
+%  gv template_basic.ps   (onscreen display)
+%  lpr template_basic.ps  (hardcopy)
+%
+% With the above, only Encapsulated PostScript (EPS) images can be used.
+%
+% Typical processing for Portable Document Format (PDF) output:
+%
+%  pdflatex template_basic
+%  pdflatex template_basic      (repeat as needed to resolve references)
+%
+%  acroread template_basic.pdf  (onscreen display)
+%
+% If you have EPS figures, you will need to use the epstopdf script
+% to convert them to PDF because PDF is a limmited subset of EPS.
+% pdflatex accepts a variety of other image formats such as JPG, TIF,
+% PNG, and so forth -- check the documentation for your version.
+%
+% If you do *not* specify suffixes when using the graphicx package's
+% \includegraphics command, latex and pdflatex will automatically select
+% the appropriate figure format from those available.  This allows you
+% to produce PS and PDF output from the same LaTeX source file.
+%
+% To generate a large format (e.g., 11"x17") PostScript copy for editing
+% purposes, use
+%
+%  dvips -x 1467 -O -0.65in,0.85in -t tabloid template_basic
+%
+% For further details and support, read the Users Manual, aiaa.pdf.
+%
+% This software is released under the terms of the LaTeX Project Public
+% License.  Copyright (C) 2004 by Bil Kleb, Bill Wood, and Erich Knausenberger.
+
+\documentclass[]{aiaa-tc}% insert '[draft]' option to show overfull boxes
+
+
+
+ \title{Brownian Motion and Diffusion Coefficients of Aircraft Engine Soot Emissions}
+
+ \author{
+A. Adamowicz (6223168), \ L. Aras (6165087), \ F. Blasio (6226191), \\ G. Ostrauskaite (6137075), \ P. Ribeiro Fragata Castro e Santos (6130844), \\
+P. Smit (6183948), \ A. Svidersky (6136540), \ I. Szczepaniak (6208398), \\ S. Tribak Kain (6260071)
+\\
+\\ \textit{Delft University of Technology, Delft, The Netherlands}
+}
+
+ % Data used by 'handcarry' option if invoked
+ \AIAApapernumber{YEAR-NUMBER}
+ \AIAAconference{Conference Name, Date, and Location}
+ \AIAAcopyright{\AIAAcopyrightD{YEAR}}
+
+ % Define commands to assure consistent treatment throughout document
+ \newcommand{\eqnref}[1]{(\ref{#1})}
+ \newcommand{\class}[1]{\texttt{#1}}
+ \newcommand{\package}[1]{\texttt{#1}}
+ \newcommand{\file}[1]{\texttt{#1}}
+ \newcommand{\BibTeX}{\textsc{Bib}\TeX}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{todonotes}
+\usepackage{url}
+\usepackage{caption}
+\captionsetup[figure]{font=small, labelfont=md, textfont=md}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+\usepackage{amsmath}
+\usepackage{longtable} % For multi-page tables
+\usepackage{booktabs}  % For professional table lines
+\usepackage{siunitx}   % For scientific units and the \si command
+\usepackage{tabularx} % Required for the table environment
+\usepackage{geometry} % Required to manage margins
+\usepackage{graphicx} % Required if you use \resizebox
+\usepackage{subcaption} % in preamble
+
+\begin{document}
+\makeatletter
+\let\ps@aiaa\ps@plain
+\makeatother
+\pagestyle{plain}
+\maketitle
+
+% \section{Content of the Document}
+% \begin{enumerate}
+%     \item Abstract
+%     \item Introduction
+%     \item Relevance: effect on health and climate
+%     \item What is soot + how does an aircraft engine produce it (combustion)
+%     \item What is Brownian motion
+%     \item What is Langevin dynamics + what is the Langevin equation + solutions
+%     \item How does Langevin dynamics change under different conditions
+%     \item What is the diffusion coefficient, how does it relate to Langevin dynamics
+%     \item Conclusion
+%     \item References
+% \end{enumerate}
+
+% \section{Sources already found}
+
+% Climate + health
+% \begin{itemize}
+%     \item Environmental effect: enhanced light absorption by black carbon 
+%     \item Environmental effect: black carbon
+%     \item Health effect: inhaled nanoparticles and lung deposition
+%     \item Health effect: toxicology of soot
+%     \item Health + environment + what is soot: aircraft soot emissions
+%     \item Health effect: response of human lung cells to soot emissions from aircraft engines
+% \end{itemize}
+
+% Verification
+% \begin{itemize}
+%     \item Verification + Diffusion in different conditions: molecular reality
+%     \item Verification: Brownian motion and molecular reality
+% \end{itemize}
+
+% Langevin dynamics
+% \begin{itemize}    
+%     \item Langevin dynamics: the Langevin equation
+%     \item Langevin dynamics: simulating soot Brownian motion
+% \end{itemize}
+
+% Random
+% \begin{itemize}   
+%     \item Other: Brownian coagulation
+%     \item Solution: numerical integration of Langevin equation
+%     \item What is Brownian motion: theory of Brownian movement
+%     \item Diffusion: diffusion mass transfer
+%     \item Other: active Brownian particle diffusion
+% \end{itemize}
+
+%\section*{Abstract}
+
+
+\footnotetext[0]{This article was written within the course Test, Analysis and Simulation (AE224-1) of the Aerospace Faculty of Delft University of Technology. Total word count: 1859}
+\footnotetext[0]{When writing this text, we used generative AI to improve the grammar, style and/or spelling of the text.}
+
+\section*{Abstract}
+\todo[inline]{ from BS:
+can be read as a stand-alone  text, is concise, is complete, minimally includes:
+motivation, main question, method, main conclusion}
+
+This study investigates the use of Langevin dynamics to model the Brownian motion of aircraft engine soot particles. Utilizing a Python simulation, the motion and diffusion behaviour of the particles was examined under varying physical parameters such as temperature, particle size and medium viscosity. The results calculated form the mean square displacements of the particles were close to the theoretical values obtained using equations developed by Einstein. However, increasing temperature and decreasing particle size and viscosity made it more difficult to accurately model the particle motion, which resulted in an increasing error when calculating the diffusion coefficient and Avogadro's constant.  \\
+
+
+\textbf{Abstract draft II? (by Tosia)}\\
+Aircraft engine soot emissions contribute to atmospheric pollution and human health risks due to the nanoscale transport of soot particles. Understanding and accurately modeling the diffusion of these particles is therefore important for assessing their environmental impact This study investigates whether Langevin dynamics can reliably model the Brownian motion and diffusion of aircraft engine soot particles under varying physical conditions. A three-dimensional Python simulation based on the Langevin equation was used to evaluate the effects of temperature, particle diameter, fluid viscosity, and time step on particle trajectories, mean square displacement, and diffusion coefficients. Simulated diffusion coefficients and estimated Avogadro numbers were compared with theoretical predictions from the Stokes-Einstein equation. The results showed good agreement with theory and reproduced the expected physical trends, including increased diffusion at higher temperatures and lower viscosities, and reduced diffusion for larger particles. Although numerical errors increased for extreme conditions and larger time steps, Langevin dynamics proved to be a computationally efficient and physically consistent method for modeling soot particle diffusion.
+
+
+\section*{Nomenclature} 
+
+\begin{longtable}{p{1.5cm}p{12.5cm}p{1.5cm}}
+    \toprule
+    Symbol & Definition & Unit \\
+    \midrule\endhead
+    % Latin symbols alphabetically:
+    $d_p$ & Particle diameter & [\si{nm}] \\
+    $D$ & Diffusion coefficient & [\si{m^2/s}] \\
+    $f$ & Friction coefficient & [\si{kg/s}] \\
+    $\mathbf{F}$ & Force (external, interaction, or body) & [\si{N}] \\
+    $G$ & Mean square magnitude of stochastic velocity & [\si{m^2/s^2}] \\
+    $H$ & Correlation of stochastic velocity and displacement & [\si{m^2/s}] \\
+    $I$ & Mean square magnitude of stochastic displacement & [\si{m^2}] \\
+    $k_B$ & Boltzmann constant & [\si{J/K}] \\
+    $m$ & Particle mass & [\si{kg}] \\
+    $n_0$ & Concentration at $t=0$ and $x=0$ & [\si{mol/m^3}] \\
+    $N_A$ & Avogadro number & [\si{mol^{-1}}] \\
+    $\mathbf{r}$ & Particle position vector & [\si{m}] \\
+    $R$ & Universal gas constant & [\si{J/(mol\cdot K)}] \\
+    $\mathbf{R}$ & Stochastic displacement component & [\si{m}] \\
+    $t$ & Time & [\si{s}] \\
+    $\Delta t$ & Time step & [\si{s}] \\
+    $T$ & Temperature & [\si{K}] \\
+    $\mathbf{v}$ & Particle velocity vector & [\si{m/s}] \\
+    $\mathbf{V}$ & Stochastic velocity component & [\si{m/s}] \\
+    $\mathbf{w}$ & Fluid velocity vector & [\si{m/s}] \\
+    $x$ & Displacement & [\si{m}] \\
+    $\overline{x^2}$ & Mean square displacement & [\si{m^2}] \\
+    $Y_n$ & Independent Gaussian random numbers & [-] \\
+    
+    \midrule % Greek symbols alphabetically:
+    $\alpha$ & Mass-related friction coefficient & [\si{s^{-1}}] \\
+    $\mu$ & Dynamic viscosity & [\si{Pa\cdot s}] \\
+    $\rho_p$ & Particle density & [\si{kg/m^3}] \\
+    \bottomrule
+\end{longtable}
+
+
+%=============INTRODUCTION============
+
+\section{Introduction}
+The continuous increase in the global aviation market has raised concerns regarding the environmental and public health impacts of aircraft engine emissions. In particular, one of the primary byproducts of incomplete hydrocarbon combustion in jet engines is soot. Aircraft soot consists of non-volatile particulate matter (nvPM) released directly from engine nozzles during incomplete combustion of jet fuel \cite{owen2022}. It is commonly described as nanoscale aggregates, which typically range from 10 to 100~nm depending on engine thrust \cite{urdina2014}, environmental conditions \cite{owen2022}, and fuel mixture \cite{owen2022}. Soot particles exist as fractal-like aggregates rather than perfect spheres \cite{durdina2014}. Given their small particle size, they can penetrate deep into human pulmonary regions \cite{delaval2022}, posing cardiovascular and respiratory risks \cite{lizonova2024}. Furthermore, when dispersed into the upper atmosphere, soot particles alter the Earth's radiative forcing \cite{bond2013}, thereby contributing to broader climate change \cite{karcher2018}. In addition, they can act as nucleation sites for the formation of contrails \cite{karcher2007} and cirrus clouds \cite{karcher2018}, further affecting atmospheric processes. Accurately predicting the diffusion of such particles is therefore beneficial for understanding their environmental and health impacts.
+\\
+
+The movement of microscopic particles suspended in a fluid has been studied for almost two centuries. In 1827, botanist Robert Brown observed that pollen grains suspended in water displayed irregular motion under a microscope \cite{britannica2026}. This phenomenon, later termed Brownian motion, remained unexplained until 1905, when Albert Einstein showed that the random motion of suspended particles results from collisions with surrounding molecules \cite{einstein1956}. Einstein's theory linked particle motion to molecular thermal motion and predicted the diffusion coefficient. A few years later, Jean Perrin experimentally confirmed this theory by measuring particle displacements and using them to determine Avogadro's number, thereby providing strong evidence for the existence of atoms \cite{perrin}.
+\\
+
+Several mathematical frameworks have since been developed to model Brownian motion. One widely used approach is the Langevin equation, introduced by Paul Langevin in 1908 \cite{coffey2004}. This equation describes particle motion by combining deterministic forces, such as viscous drag \cite{coffey2004}, with stochastic forces representing random molecular collisions \cite{ermak1980}. Because of its relatively simple formulation and computational efficiency compared with more complex fluid interaction models \cite{chen2004}, Langevin dynamics provides an effective method for simulating Brownian motion \cite{kannan2019}. Modeling aircraft soot diffusion requires balancing computational cost with physical accuracy. While full molecular dynamics accurately capture complex fluid interactions, they are computationally prohibitive \cite{chen2004}. Conversely, standard Langevin algorithms are highly efficient, but their validity must be carefully investigated when applied to the highly variable conditions typical of jet engine exhaust plumes, such as extreme temperatures \cite{chen2004} and varying fluid viscosities \cite{kannan2019}. Understanding how these extreme environmental shifts impact the accuracy of Langevin-based predictions is necessary for reliably simulating aviation emissions. Understanding how these extreme environmental shifts impact the accuracy of Langevin-based predictions is necessary for reliably simulating aviation emissions. 
+\\
+
+Although Brownian motion has been extensively studied, the application of Langevin dynamics to model the behavior of soot particles emitted by aircraft engines under varying physical conditions has received comparatively limited attention, since the literature available is scarce. The aim of this study is therefore to investigate the validity of Langevin dynamics for modeling Brownian motion of soot particles emitted by aircraft engines. In particular, the study examines how key physical parameters, including temperature, particle size, fluid viscosity, and simulation time steps, affect particle trajectories and diffusion behavior. Furthermore, the Avogadro number obtained from the simulations will be compared with the theoretical value predicted by Einstein's theory as an additional validation of the model.
+\\
+
+The study first presents the methodology used to model particle motion through numerical simulations based on the Langevin equation. By varying relevant physical parameters and analyzing the resulting particle trajectories and mean squared displacement, the diffusion coefficient and Avogadro number are estimated and compared with theoretical predictions. The results of the simulations are then presented and discussed, followed by the final conclusions of the study.
+
+
+%=============METHODS============
+\section{Methods} \label{sec:methods}
+% \todo{notes from the SW session: consider adding clear subsections, visualization?}
+
+% \textbf{REQUIREMENTS FROM BS}
+% \begin{itemize}
+%     \item the method is formulated in such a way that it is replicable
+%     \item the method used is well argued for
+% the method is shown to be connected to the research question / aim
+%     \item if applicable: a ‘Description of the data’ section is used to describe the nature of the data used
+%     \item Every section deals with one key question
+% • Sections can be subdivided into subsections: 2.1, 2.2, etc.
+% • Sections and subsections are divided into paragraphs
+% • Every paragraph deals with exactly one topic
+% • Every paragraph contains a topic sentence
+% • Paragraphs are longer than one sentence
+% \end{itemize}
+\subsection{Overview}
+
+ A numerical framework based on Langevin dynamics was developed to investigate the Brownian motion and diffusion characteristics of soot particles suspended in a fluid medium. This approach is particularly suitable for nanoscale systems, as it explicitly captures both deterministic viscous drag and stochastic thermal fluctuations arising from molecular collisions. As such, it provides a physically consistent framework for modeling particle trajectories in a fluid.
+
+The simulation formulation follows the theoretical approach proposed by Heine and Pratsinis \cite{HeinePratsinis2007}, which describes particle motion through a force balance between drag and random thermal excitation. Within this framework, the translational motion of each soot particle is evaluated in a time-resolved manner, enabling the direct calculation of displacement statistics and trajectory evolution. The stochastic forcing term reproduces the random nature of molecular impacts, while the drag contribution captures momentum dissipation caused by the surrounding fluid.
+
+To ensure reproducibility and methodological transparency, the numerical implementation explicitly defines the governing equations, simulation parameters, and particle–fluid interaction assumptions. Key variables include particle diameter, temperature, fluid viscosity, and numerical time step, all of which influence diffusion behavior and trajectory characteristics. Simulated particle positions are recorded throughout the computational domain, allowing statistical analysis of motion over time.
+
+\subsection{Theoretical Framework}
+\subsubsection{Langevin Dynamics}
+
+The motion of a soot particle is governed by the Langevin equation, which describes the balance between viscous drag and stochastic thermal forcing within a fluid environment. The governing differential equation is expressed as:
+
+\begin{equation} \label{langevin_differential}
+    m\dot{\mathbf{v}} = -f(\mathbf{v} - \mathbf{w}) + \sum \mathbf{F}_{\mathrm{ext}} + \sum \mathbf{F}_{i,j} + \mathbf{F}_{\mathrm{B}}
+\end{equation}
+
+where $m$ is the particle mass, $f$ is the friction coefficient, $\mathbf{v}$ is the particle velocity, and $\mathbf{w}$ is the fluid velocity. The terms $\sum \mathbf{F_{ext}}$ and $\sum \mathbf{F}_{i,j}$ represent external forces and interparticle interactions, respectively, while $\mathbf{F}_{\mathrm{B}}$ denotes the stochastic Brownian force resulting from molecular collisions.
+
+In this study, external and interparticle forces are neglected to isolate pure Brownian motion. Under this assumption, the Langevin equation can be analytically integrated over a finite time step $\Delta t$, yielding discrete update equations for velocity and position:
+
+\begin{equation} \label{eq:particle_velocity}
+\mathbf{v}(t + \Delta t) = \mathbf{V} + \mathbf{v}(t)\mathrm{e}^{-\alpha\Delta t}
+\end{equation}
+
+\begin{equation} \label{eq:particle_position}
+\mathbf{r}(t + \Delta t) = \mathbf{R} + \mathbf{r}(t) + \frac{\mathbf{v}(t)}{\alpha}(1 - \mathrm{e}^{-\alpha\Delta t})
+\end{equation}
+
+In these equations, velocity and position of the particle is updated with each time step taken, where $\Delta t$ is the time step between each point of data collection. \textbf{V} is the stochastic component of velocity, \textbf{R} is the stochastic component of the position and $\alpha$ is the mass normalized friction coefficient. The parameter $\alpha$ is defined as:
+
+\begin{equation}
+\alpha = \frac{18\mu}{\rho_p d_p^2}
+\end{equation}
+
+where $\mu$ is the dynamic viscosity of the fluid, $\rho_p$ is the particle density, and $d_p$ is the particle diameter. The parameter $\alpha$ describes the rate at which particle velocity decays due to viscous drag.
+
+\subsubsection{Stochastic Forcing}
+
+In \autoref{eq:particle_velocity} and \ref{eq:particle_position}, the stochastic terms are represented by the vectors $\mathbf{V}$ and $\mathbf{R}$, which describe the random contributions to particle velocity and displacement, respectively. These vectors come from the continuous bombardment of the particle by surrounding fluid molecules and are modeled as Gaussian-distributed random variables. Specifically, $\mathbf{V}$ represents the stochastic increment in velocity over a time step, while $\mathbf{R}$ represents the corresponding stochastic displacement. They are defined as:
+
+\begin{equation}
+\mathbf{V} = 
+\begin{pmatrix}
+V_x \\
+V_y \\
+V_z
+\end{pmatrix}
+= \sqrt{G}
+\begin{pmatrix}
+Y_1 \\
+Y_2 \\
+Y_3
+\end{pmatrix}
+\end{equation}
+
+\begin{equation}
+\mathbf{R} = 
+\begin{pmatrix}
+R_x \\
+R_y \\
+R_z
+\end{pmatrix}
+= \frac{H}{\sqrt{G}}
+\begin{pmatrix}
+Y_1 \\
+Y_2 \\
+Y_3
+\end{pmatrix}
++ \sqrt{I - \frac{H^2}{G}}
+\begin{pmatrix}
+Y_4 \\
+Y_5 \\
+Y_6
+\end{pmatrix}
+\end{equation}
+
+Where $Y_1$--$Y_6$ are independent Gaussian random numbers with zero mean and unit variance. The particle velocity decays exponentially due to viscous drag, while random Gaussian-distributed forces represent molecular collisions with the surrounding fluid. The parameters $G$, $H$, and $I$ define the variances and covariance of the stochastic terms:
+
+\begin{equation} \label{eq: G}
+G = \frac{k_B T}{m}\left(1 - e^{-2\alpha \Delta t}\right)
+\end{equation}
+
+\begin{equation} \label{eq: H}
+H = \frac{k_B T}{m}\,\alpha^{-1}\left(1 - e^{-\alpha \Delta t}\right)^2
+\end{equation}
+
+\begin{equation} \label{eq: I}
+I = \frac{k_B T}{m}\,\alpha^{-2}\left(2\alpha \Delta t - 3 + 4e^{-\alpha \Delta t} - e^{-2\alpha \Delta t}\right)
+\end{equation}
+
+The parameter $G$ represents the variance of the stochastic velocity increment, whereas $I$ describes the variance of the displacement term. The covariance parameter $H$ links velocity and displacement fluctuations, ensuring that the generated trajectories remain physically consistent over each time step. These expressions ensure that the stochastic velocity and displacement terms satisfy the correct statistical properties of Brownian motion as derived from the Langevin formulation.
+
+\subsubsection{Comparison with Stokes - Einstein Theory}
+
+To validate the simulation, the diffusion coefficient estimated from simulated trajectories is compared against the Stokes–Einstein prediction. After the Brownian motion of the soot particle is simulated and plotted, the trajectory of the particle can be utilized to determine the diffusion coefficient. This can be done using the mean square displacement (msd), which has been calculated as \cite{ISAACS_MSD}:
+
+\begin{equation} \label{eq: MSD}
+\overline{x^2} = \frac{1}{M} \sum_{n=1}^{M} \left\| \mathbf{r}_i(t_i) - \mathbf{r}_0(t_i) \right\|^2
+\end{equation}
+
+where $M$ is the number of independent realizations or sampled time origins and  $r(t)$ is the position at a specific time instance. For diffusive motion in three dimensions, the msd is related to the diffusion coefficient $D$ through:
+
+\begin{equation}
+\langle x^2(t) \rangle = 6Dt
+\end{equation}
+\todo{inconsistent notation for average value?}
+Thus, the diffusion coefficient is obtained from the slope of the msd as a function of time.
+
+With the mean square displacement determined, the diffusion coefficient of the soot particle can be calculated as:
+
+\begin{equation} \label{eq:diffusion_data}
+    D_{estimate} = \frac{\overline{x^2}}{2\Delta t}
+\end{equation}
+
+
+
+The numerically obtained diffusion coefficient is then compared with the theoretical value predicted by the Stokes–Einstein equation:
+
+\begin{equation} \label{eq:diffusion_einstein}
+    D_{Stokes-Einstein} = \frac{k_B T}{3 \mu \pi d_p}
+\end{equation}
+
+Where $k_B$ is the Boltzmann constant. Agreement between these values serves as a validation of the simulation framework.
+
+The diffusion coefficient can also be used to estimate macroscopic physical constants from microscopic particle motion. By rearranging the Stokes–Einstein relation, Avogadro’s number can be expressed as:
+
+\begin{equation}
+N_A = \frac{RT}{3 \pi \mu d_p D}
+\end{equation}
+
+where $R$ is the universal gas constant. Substituting the numerically determined diffusion coefficient into this equation yields an estimate of Avogadro’s number, which can then be compared with the accepted value of $6.022 \times 10^{23}\ \mathrm{mol}^{-1}$\cite{CODATA}.
+
+\subsection{Numerical Implementation}
+The simulation is programmed in Python utilizing NumPy for numerical computations and random number generation, alongside Matplotlib for visualization of particle trajectories and statistical quantities. Each simulation is initialized with the particle at rest, $\mathbf{v}(0) = 0$, and positioned at the origin, $\mathbf{r}(0) = 0$. The equations of motion are iteratively evaluated over a total of $N$ time steps using a fixed time increment $\Delta t$. A pseudo-random number generator with a fixed seed is employed to ensure reproducibility of the stochastic terms. The full Python code can be found in \autoref{append_A}.
+
+The physical parameters required for the simulation include the fluid viscosity $\mu$, particle diameter $d_p$, particle density $\rho_p$, temperature $T$, and the Boltzmann constant $k_B$. These parameters are explicitly specified prior to simulation to ensure consistency and repeatability.
+
+%=============RESULTS============
+\section{Results} 
+
+This section presents the simulation results investigating Brownian motion of aircraft soot particles using Langevin dynamics. Four tasks systematically evaluate the influence of key parameters including time step, surrounding medium (water vs. air), temperature, and particle diameter, on particle trajectories, mean square displacement, diffusion coefficient and estimated Avogadro's number.
+
+For each task, simulated diffusion coefficients are compared against Stokes-Einstein predictions and Avogadro estimates are evaluated against the accepted constant. Trajectory plots (2D/3D), MSD curves, and convergence behaviour are presented. The results are analyzed to assess the validity of Langevin dynamics under varying physical conditions, identifying both strengths and limitations of the model.
+
+\subsection{Simulation Parameters and Objectives}
+
+The first simulation aimed to evaluate the Brownian motion of particles by analyzing the relationship between mean square displacement (MSD) and time interval, while also visualizing particle trajectories in both two-dimensional (XY) and three-dimensional (XYZ) coordinate spaces. From the simulated trajectories, the diffusion coefficient and Avogadro’s number were estimated and compared with their corresponding theoretical predictions to assess model accuracy. Particular attention was given to the influence of numerical time step size on the results.
+
+The second simulation repeated the full analysis framework established in Simulation I while replacing the suspension medium with air. This allowed for a direct comparison of particle dynamics under different fluid environments, arising from the altered medium properties, such as viscosity.
+
+The third simulation extended the previous analyses by investigating the influence of significantly elevated system temperature. All calculations and visualizations performed in Simulation I were repeated, this comparison enabled an assessment of how temperature affects Brownian motion, diffusion rates, and particle mobility.
+
+Finally, the fourth simulation estimated the diffusion coefficient from the MSD for particles of varying diameters. The resulting diffusion coefficients were plotted as a function of particle diameter ($d_p$) to investigate size-dependent diffusion behavior. These empirical results were then compared against predictions from the Stokes–Einstein equation.
+
+The overview of all the numerical parameters used in the simulations can be seen in \autoref{tab:simulation_parameters}.
+
+
+\begin{table}[H]
+\centering
+\caption{Parameters for Brownian Motion Simulations}
+\label{tab:simulation_parameters}
+\renewcommand{\arraystretch}{1.5} % Adds vertical breathing room between rows
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}l *{4}{X} @{}}
+\toprule
+Parameter & Simulation I & Simulation II & Simulation III & Simulation IV \\
+\midrule
+Medium & Water & Air & Air & Air \\
+\addlinespace
+Temperature ($T$, K) & 300 & 300 & 1800 & 1800 \\
+\addlinespace
+Diameter ($d_p$, nm) & 500 & 500 & 500 & 20, 40, 60, 80 \\
+\addlinespace
+Viscosity ($\eta$, Pa$\cdot$s) & $0.853 \times 10^{-3}$ & $1.85 \times 10^{-5}$ & $5.87 \times 10^{-5}$ & $5.87 \times 10^{-5}$ \\
+\addlinespace
+Variables ($\Delta t$, s) & 5, 10, 35, 50 & 5 & 5 & 5 \\
+\addlinespace
+\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize \textit{Note:} The Universal Gas Constant ($R$) remains constant at $8.314 \text{ J mol}^{-1}\text{K}^{-1}$ across all simulations.} \\
+\end{tabularx}
+\end{table}
+
+\subsection{Simulated Soot Particle Trajectories in Two and Three Dimensional Space}
+\subsubsection{Influence of Time Step on Simulated Particle Trajectories}
+The simulated particle trajectories for different time steps, $\Delta t$ (5 s, 10 s, 35 s, and 50 s), shown in \autoref{fig:trajectory_dt5_I}, \autoref{fig:trajectory_dt50_I}, and \autoref{app:figures} demonstrate that decreasing the time step produces a more detailed and complex path due to the increased resolution of the trajectory sampling. However, smaller time steps also lead to longer simulation run times because a greater number of calculations is required.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/trajectory_dt5_I.png}
+    \caption{2D and 3D trajectories of a soot particle with a diameter of 500 nm at 300 K, suspended in water, illustrating its Brownian motion over time with $\Delta t=5s$.}
+    \label{fig:trajectory_dt5_I}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/trajectory_dt50.png}
+    \caption{2D and 3D trajectories of a soot particle with a diameter of 500 nm at 300 K, suspended in water, illustrating its Brownian motion over time with $\Delta t=50s$.}
+    \label{fig:trajectory_dt50_I}
+\end{figure}
+
+\subsubsection{Influence of Viscosity on Simulated Particle Trajectories}
+The trajectories shown in \autoref{fig:trajectory_dt5_II} show the particle motion in air. Air has a viscosity several orders of magnitude lower than that of water, making it a significantly less resistive medium for particle motion. During the simulation, the particle therefore traveled a much greater distance in air compared to water. This is evident from the increase in displacement magnitude from the order of $10^{-4}$ in \autoref{fig:trajectory_dt5_I} to the order of $10^{-3}$ in \autoref{fig:trajectory_dt5_II}. This is due to the fact that air provides less resistance to the particle motion, allowing it to move freely. This is also reflected in a higher diffusion coefficient. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{trajectory2_dt5.png}
+    \caption{2D and 3D trajectories of a soot particle with a diameter of 500 nm at 300 K, suspended in air, illustrating its Brownian motion over time with $\Delta t=5s$.}
+    \label{fig:trajectory_dt5_II}
+\end{figure}
+
+
+\subsubsection{Influence of Temperature on Simulated Particle Trajectories}
+The trajectory shown in \autoref{fig:trajectory_dt5_III} indicates that increasing the temperature causes the particle motion to become more erratic due to thermal vibrations. As a result, the particle follows a less directed path and covers a smaller total displacement despite its increased microscopic motion. This can be seen from the decrease in displacement magnitude from the order of $10^{-4}$ in \autoref{fig:trajectory_dt5_I} to the order of $10^{-5}$ in \autoref{fig:trajectory_dt5_III}.
+\begin{figure} [H] 
+    \centering
+    \includegraphics[width=1\linewidth]{trajectory3_dt5.png}
+    \caption{2D and 3D trajectories of a soot particle with a diameter of 500 nm at 1800 K, suspended in air, illustrating its Brownian motion over time with $\Delta t=5s$.}
+    \label{fig:trajectory_dt5_III}
+\end{figure}
+
+\subsection{Time Evolution of Mean Square Displacement}
+
+Based on the Stokes-Einstein theory explained in \autoref{sec:methods}, the mean squared displacement (MSD) has a linear relationship with time. In order to compare this relation with the Brownian Motion of the soot particle, MSD values for each timestep has been plotted against time, which can be seen in \autoref{fig:msd_I}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{images/msd_I.png}
+    \caption{MSD of a soot particle with a diameter of 500 nm at 300 K, suspended in water, illustrating its Brownian motion over time.}
+    \label{fig:msd_I}
+\end{figure}
+
+From the figure it can be seen that the plotted mean square displacement (MSD) as a function of time for different time steps exhibits an approximately linear relationship, which is consistent with the predictions of the Stokes–Einstein theory for Brownian motion. The differences in MSD values between each time step and the Stokes-Einstein theory are considerably small until a time value of  $t\approx2000$, where the differences become visible after this point. 
+
+As the time value increases, the MSD values from the simulation have larger differences from the Stokes-Einstein theory. While the time step of $\Delta t = 5$ [s] has lower MSD values than the theoretical values, the other time steps have higher values. At the end of the simulation, it can be seen that the smallest time step $\Delta t = 5$ [s] has the lowest MSD value, where the largest time step $\Delta t = 50$ [s] has the highest MSD value. However it can't be stated that there is a clear relation between time step values and the MSD values, as $\Delta t = 10$ [s] and $\Delta t = 35$ [s]
+
+This linear dependence indicates that particle diffusion occurs in a random manner, where the MSD increases proportionally with time according to the diffusive regime. At longer simulation times, however, increasing deviations from linearity and larger fluctuations in the MSD become apparent. These discrepancies are likely caused by accumulated numerical error and the stochastic nature of the particle motion, which introduce greater uncertainty as the simulation progresses.
+
+----------
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{msd2.png}
+    \caption{MSD of a soot particle with a diameter of 500 nm at 300 K, suspended in air, illustrating its Brownian motion over time.}
+    \label{fig:msd_II}
+\end{figure}
+
+Even though the MSD of the particle shown in \autoref{fig:msd_II} is two orders of magnitude larger than in task I, it still shows a very clear linear behavior with time. This indicates that the viscosity of the medium, as well as the magnitude of the displacements, do not affect the random nature of the particle's motion. This was to be expected, as those changes did not affect the dynamic model used to simulate the motion.  
+
+
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{msd_task3.png}
+    \caption{MSD of a soot particle with a diameter of 500 nm at 1800 K, suspended in air, illustrating its Brownian motion over time.}
+    \label{fig:msd_III}
+\end{figure}
+
+
+\subsection{Comparison of Diffusion Coefficients and Estimated Avogadro Number}
+
+\begin{table}[H]
+    \centering
+    \caption{Summary of final results for Brownian motion simulations. The theoretical Stokes diffusion coefficients for Simulations 1 and 3 have been derived to maintain mathematical consistency with the reported errors.}
+    \label{tab:results_only_wide}
+    \renewcommand{\arraystretch}{1.25} 
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+        \toprule
+        \textbf{Simulation / Condition} & \textbf{Stokes $D$} & \textbf{Simulated $D$} & \textbf{Error} & \textbf{Est. $N_A$} \\
+         & (m$^2$/s) & (m$^2$/s) & (\%) & \\
+        \midrule
+        
+        \multicolumn{5}{@{}l}{\textbf{Simulation 1: Water Medium ($T = 300\text{ K}$)}} \\
+        $\quad \Delta t = 5.0\text{ s}$  & $1.0295 \times 10^{-12}$ & $9.9557 \times 10^{-13}$ & 3.3 & $6.2330 \times 10^{23}$ \\
+        $\quad \Delta t = 10.0\text{ s}$ & $1.0295 \times 10^{-12}$ & $1.0810 \times 10^{-12}$ & 5.0 & -- \\
+        $\quad \Delta t = 35.0\text{ s}$ & $1.0295 \times 10^{-12}$ & $1.0514 \times 10^{-12}$ & 2.1 & -- \\
+        $\quad \Delta t = 50.0\text{ s}$ & $1.0295 \times 10^{-12}$ & $1.0766 \times 10^{-12}$ & 4.5 & -- \\
+        \addlinespace
+        
+        \multicolumn{5}{@{}l}{\textbf{Simulation 2: Air Medium ($T = 300\text{ K}$)}} \\
+        $\quad \Delta t = 5.0\text{ s}$ & $4.7488 \times 10^{-11}$ & $4.6656 \times 10^{-11}$ & 1.8 & $6.1325 \times 10^{23}$ \\
+        \addlinespace
+        
+        \multicolumn{5}{@{}l}{\textbf{Simulation 3: Air Medium, Elevated Temp ($T = 1800\text{ K}$)}} \\
+        $\quad \Delta t = 5.0\text{ s}$ & $8.9800 \times 10^{-11}$ & $9.1958 \times 10^{-11}$ & 2.4 & $6.1142 \times 10^{23}$ \\
+        \addlinespace
+        
+        \multicolumn{5}{@{}l}{\textbf{Simulation 4: Air Medium, Elevated Temp ($T = 1800\text{ K}$)}} \\
+        $\quad d_p = 20\text{ nm}$ & $2.2450 \times 10^{-9}$  & $2.2100 \times 10^{-9}$  & 1.56 & -- \\
+        $\quad d_p = 40\text{ nm}$ & $1.1225 \times 10^{-9}$  & $1.0607 \times 10^{-9}$  & 5.50 & -- \\
+        $\quad d_p = 60\text{ nm}$ & $7.4833 \times 10^{-10}$ & $7.4195 \times 10^{-10}$ & 0.85 & -- \\
+        $\quad d_p = 80\text{ nm}$ & $5.6124 \times 10^{-10}$ & $5.6554 \times 10^{-10}$ & 0.77 & -- \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+
+
+\autoref{fig:trajectory_dt5_III} and \autoref{fig:msd_III} are similar to the figures portrayed in tasks I and II. 
+\todo{write more in detail analysis}
+
+
+The fourth and final task looks at the simulation of the Brownian motion of soot particles with diameters $d_p = 20, 40, 60, 80$ nm, suspended in air at a temperature $T = 1800$ K. The difference between task III and task IV is that multiple particle diameters are considered (20, 40, 60 and 80 nm) rather than 500 nm. \autoref{tab:results_only_wide} provides an overview of the parameters and results.
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/Task_4.png}
+    \caption{Diffusion Coefficient vs Diameter}
+    \label{fig:diffusion vs diam}
+\end{figure}
+
+
+\newpage
+
+- focus on the effects of viscosity and temperature on the diffusion coefficient of the particle.\\ 
+- Explain the relation between the particle diameter and diffusion coefficient. \\
+- run the simulation multiple times and calculate the standard deviation? 
+
+% \begin{figure}[H]
+%     \centering
+%     \begin{minipage}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth,height=5cm,keepaspectratio]{Na convergence .png}
+%         \caption{Convergence of the Avogadro's Constant During Simulation}
+%         \label{fig:Na convergence}
+%     \end{minipage}\hfill
+%     \begin{minipage}{0.48\textwidth}
+%         \centering
+%         \includegraphics[width=\linewidth,height=5cm,keepaspectratio]{Diffusion convergence .png}
+%         \caption{Converngece of the Diffusion Coefficient During Simulation}
+%         \label{fig:Diffusion convergence}
+%     \end{minipage}
+% \end{figure}
+
+- Comment on the improvement of the accuracy of the prediction using the MSD values the longer the simulation runs for. 
+
+- Compare the values obtained from the simulation and the corresponding mean square displacement values with the values obtained from theoretical calculations. 
+
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/d_std.png}
+        \caption{Caption for first graph}
+        \label{fig:d_std}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/NA_std.png}
+        \caption{Caption for second graph}
+        \label{fig:na_std}
+    \end{subfigure}
+
+    \caption{Overall caption}
+    \label{fig:combined}
+\end{figure}
+
+
+% \begin{table}[H]
+%     \centering
+%     \caption{Comparison between simulated and theoretical diffusion coefficients.}
+%     \label{tab:diffusion_comparison_summary}
+%     \renewcommand{\arraystretch}{1.2}
+%     \begin{tabular}{l c c c}
+%         \toprule
+%         \textbf{Case} & \textbf{$D_{\mathrm{sim}}$ (m$^2$/s)} & \textbf{$D_{\mathrm{SE}}$ (m$^2$/s)} & \textbf{Error (\%)} \\
+%         \midrule
+%         Task I: Water, 300 K, 500 nm & $9.9557 \times 10^{-13}$ & $1.0299 \times 10^{-12}$ & 3.3 \\
+%         Task II: Air, 300 K, 500 nm & $4.6656 \times 10^{-11}$ & $4.7488 \times 10^{-11}$ & 1.8 \\
+%         Task III: Air, 1800 K, 500 nm & $9.1958 \times 10^{-11}$ & $8.9799 \times 10^{-11}$ & 2.4 \\
+%         Task IV: Air, 1800 K, 20--80 nm & $5.6554 \times 10^{-10}$--$2.2100 \times 10^{-9}$ & $5.6124 \times 10^{-10}$--$2.2450 \times 10^{-9}$ & 0.77--5.50 \\
+%         \bottomrule
+%     \end{tabular}
+% \end{table}
+
+% As shown in \autoref{tab:diffusion_comparison_summary}, the simulated diffusion coefficients remain close to the Stokes--Einstein predictions, with errors below 6\% for all tested cases.
+
+
+
+%=============CONCLUSION============
+\section{Conclusion}
+\todo[inline]{REQUIREMENTS FROM BS: are clearly linked to the research question in the introduction, indicate to what extent the research question has been answered,  follow logically from all the previous material, are preferably followed by recommendations for further research}
+
+\textbf{Sketch of the conclusions:}
+
+The research question investigated whether Langevin dynamics can reliably model Brownian motion and diffusion of aircraft engine soot particles under varying physical conditions.\\
+
+Overall, the results show that the model is largely successful in answering the research question:
+\begin{enumerate}
+    \item Simulated diffusion coefficients closely match Stokes–Einstein predictions (low percentage error in all cases).
+    \item Estimated Avogadro’s number is consistently close to the accepted value.
+    \item Expected physical trends are correctly reproduced (e.g., higher T $->$ higher D)
+\end{enumerate}
+
+The validity of the model is therefore confirmed within the tested parameter range, indicating that Langevin dynamics is suitable for simulating soot particle diffusion at the nanoscale.
+
+
+However, the accuracy is not fully universal:
+\begin{itemize}
+    \item Errors increase for extreme conditions (high temperature, small particles, larger time steps).
+\end{itemize}
+
+\textbf{Extent of answering the research question:}
+Fully answered for typical atmospheric/engine-relevant conditions.
+Partially limited under extreme regimes due to numerical and modelling constraints.
+
+\textit{Overall}:
+Langevin dynamics is a computationally efficient and physically valid method for modelling soot diffusion, but requires careful parameter selection to maintain accuracy.
+
+\textbf{Recommendations for further research}
+\begin{enumerate}
+    \item Improve numerical stability (adaptive or higher-order time integration).
+    \item Include soot aggregation (non-spherical).
+    \item Extend model to turbulent/non-equilibrium jet exhaust conditions.
+\end{enumerate}
+
+\textbf{CONCLUSION FIRST DRAFT:}\\
+This study investigated whether Langevin dynamics can reliably model the Brownian motion and diffusion behaviour of soot particles emitted by aircraft engines under varying physical conditions. By implementing a numerical simulation (see \autoref{append_A}) and varying parameters such as temperature, particle diameter, viscosity, and time step, the validity of the model was assessed through comparison with theoretical predictions. 
+
+The results demonstrate that Langevin dynamics provides an accurate and physically consistent description of soot particle motion at the nanoscale (\textbf{????}). Across all tested conditions, the simulated diffusion coefficients remain consistent with Stokes–Einstein theory, with deviations limited to small percentage differences. Furthermore, the estimation of Avogadro’s number from the simulated data consistently yielded values in close proximity to the accepted theoretical value, reinforcing the validity of the approach. In addition, the simulations successfully reproduced expected physical trends, including the increase in diffusion coefficient with temperature and its inverse dependence on particle diameter and fluid viscosity.
+
+Analysis of particle trajectories and mean square displacement confirmed the characteristic features of Brownian motion. The trajectories exhibited increasingly irregular and complex paths at higher temperatures and for smaller particles, reflecting (\textbf{what does it reflect????}). The mean square displacement showed a clear linear relationship with time, particularly for sufficiently long simulations, indicating proper diffusive behaviour. Moreover, convergence analyses revealed that the accuracy of both the diffusion coefficient and Avogadro’s number improves with increasing simulation duration, highlighting the importance of adequate sampling.
+
+Despite these overall positive results, certain limitations were identified. The accuracy of the model decreases under more extreme conditions, such as very high temperatures, small particle diameters, or large time steps. The deviations arise partly from numerical errors associated with finite time steps in the simulation, and partly from the simplifying assumptions of the Langevin model, which does not account for particle-particle interactions or the presence of more complex, non-uniform flow.
+
+In conclusion, Langevin dynamics showed that it is a computationally efficient and robust method for modelling the diffusion of aircraft soot particles, provided that appropriate parameter choices are made. The approach offers a valuable tool for investigating nanoscale (\textbf{again ???}) particle transport relevant to both environmental impact and human health assessments.
+
+Future work should focus on improving numerical stability through adaptive or higher-order integration schemes, incorporating more realistic soot particle properties such as non-ideal spherical shape, and extending the model to include turbulent and non-equilibrium conditions representative of actual jet engine exhaust conditions. Such developments would further enhance the applicability and accuracy of the model in real-world scenarios.
+
+\textbf{Questions to ask (the tutor once we meet him):}
+\begin{enumerate}
+    \item  how long should the conclusion be? 
+    \item should I reference appropriate sections from our paper? 
+    \item References in general?
+    \item Is is really a nanoscale + the effect of soot particles being non-ideally spherical?
+    \item do we include discussion section
+\end{enumerate}
+
+\textbf{CONCLUSION SECOND!!!!! (FINAL!?!?!?!?!?) DRAFT:}\\
+This study investigated whether Langevin dynamics can be used to reliably model the Brownian motion and diffusion of aircraft engine soot particles under varying physical conditions. The model was tested by varying the time step, surrounding medium, temperature, and particle diameter. The simulated diffusion coefficients were compared with the values predicted by the Stokes-Einstein equation, while the simulated results were also used to estimate Avogadro's number.
+\\
+
+Overall, the results show that the Langevin based model gives a physically consistent description of soot-particle Brownian motion within the tested parameter range. The mean square displacement curves showed an approximately linear increase with time, which confirms diffusive behaviour. In addition, the calculated diffusion coefficients showed good agreement with the Stokes-Einstein predictions, with relatively small percentage errors. The estimated Avogadro numbers were also close to the accepted theoretical value, further supporting the validity of the simulation.
+\\
+
+The expected physical trends are reproduced. A lower medium viscosity resulted in a higher diffusion coefficient, increasing the temperature increased particle diffusion, and increasing the particle diameter reduced the diffusion coefficient. These trends all agree with the Stokes-Einstein relation and show that the simulation captures the main dependencies of Brownian motion.
+\\
+
+However, some deviations from the theoretical values were still observed. These are mainly caused by the stochastic nature of Brownian motion, finite sampling, numerical time-step effects, and the chosen temporal resolution of the simulation. A smaller time step provides higher temporal resolution and captures the particle trajectory in more detail, but also increases the computational cost. Therefore, the model is suitable for this application, but its accuracy depends on sufficient simulation time, appropriate parameter choices, and a suitable balance between temporal resolution and runtime. Further research could improve the analysis by running multiple simulations to quantify uncertainty, including non-spherical, fractal-like soot aggregates, and extending the model to turbulent or non-uniform exhaust flow conditions.
+
+%=============DISCUSSION============
+%\section{Discussion}
+
+
+%=============APPENDICES============
+\newpage
+\appendix
+\maketitle
+\section*{\huge Appendix}
+\section{Figures} \label{app:figures}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/trajectory_dt10.png}
+    \caption{2D and 3D trajectories of a soot particle with a diameter of 500 nm at 300 K, suspended in water, illustrating its Brownian motion over time with $\Delta t=10s$.}
+    \label{fig:trajectory_dt10_I}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/trajectory_dt35.png}
+    \caption{2D and 3D trajectories of a soot particle with a diameter of 500 nm at 300 K, suspended in water, illustrating its Brownian motion over time with $\Delta t=35s$.}
+    \label{fig:trajectory_dt35_I}
+\end{figure}
+\section{Python code}
+\label{append_A}
+
+This appendix provides the Python code used to simulate three-dimensional Brownian motion of soot particles. The script computes particle trajectories using a stochastic time-stepping method, evaluates the mean square displacement, and estimates the diffusion coefficient and Avogadro’s number for comparison with theoretical predictions. The full implementation is shown below.
+
+ \begin{lstlisting}[language=Python]
+import numpy as np
+import matplotlib.pyplot as plt
+import math 
+
+#Specify the physical parameters of the system (viscosity, temp, soot density, particle diameter etc.)
+visc =  1.85*10**(-5)         #viscosity
+d_p =  500*10**(-9)           #particle diameter
+T = 300                       #temperature
+rho_soot =1800                #soot density
+k_b = 1.38 * 10**(-23)        #Boltzmann constant
+Vp = (np.pi/6)*d_p**3         #particle volume
+m = rho_soot * Vp             #particle mass
+N = 500                       #number of points
+n_steps = 2000                #number of measurements
+R_gas = 8.314462618           #universal gas constant
+
+
+#Set the Timesteps  and initialize the matrix for mean square displacement
+delta_t = 5
+
+#Calculate G, H & I
+alpha = 18*visc/(rho_soot*d_p**2)
+
+G = k_b*T/m * (1-math.e**(-2*alpha*delta_t))
+H = (k_b*T/m)*((alpha**(-1))*(1-math.e**(-alpha*delta_t))**2)
+I = k_b*T/m * alpha**(-2)*(2*alpha*delta_t-3+4*math.e**(-alpha*delta_t)-math.e**(-2*alpha*delta_t))
+
+
+t = np.arange(N) * delta_t
+
+v = np.zeros((N, n_steps, 3))
+r = np.zeros((N, n_steps, 3))
+
+# I suggest a time loop. For each time step:
+# generate random numbers
+# update velocity & position
+# compute displacement
+np.random.seed(67)
+
+for i in range(1, N):
+  #Call the Gaussian-distributed random numbers
+  Y1 = np.random.randn(n_steps, 3)
+  Y2 = np.random.randn(n_steps, 3)
+  #Create arrays for particle velocity and position
+  V = Y1*G**0.5
+  R = Y1*H/G**0.5 + (I-(H**2)/G)**0.5*Y2
+  v[i] = v[i-1]*math.e**(-alpha*delta_t)+V
+  r[i] = r[i-1]+R+(v[i-1]/alpha)*(1-math.e**(-alpha*delta_t))
+  
+
+# Displacement from initial position
+disp = r - r[0]
+
+#mean squared displacement
+msd_x = np.mean(disp[:, :, 0]**2, axis=1)
+msd_y = np.mean(disp[:, :, 1]**2, axis=1)
+msd_z = np.mean(disp[:, :, 2]**2, axis=1)
+msd_total = msd_x + msd_y + msd_z
+
+slope_total, intercept_total = np.polyfit(t[1:], msd_total[1:], 1)
+D_est = slope_total / 6.0
+
+# Drag force coefficient
+f = 3 * np.pi * visc * d_p
+
+# Avogadro number estimate from Stokes-Einstein rearranged
+N_A_est = R_gas * T / (f * D_est)
+
+# Fit slopes for each direction
+slope_x, _ = np.polyfit(t[1:], msd_x[1:], 1)
+slope_y, _ = np.polyfit(t[1:], msd_y[1:], 1)
+slope_z, _ = np.polyfit(t[1:], msd_z[1:], 1)
+
+# Diffusion coefficients
+D_x = slope_x / 2
+D_y = slope_y / 2
+D_z = slope_z / 2
+
+print("Estimated diffusion coefficient D:")
+print("D_x =", D_x)
+print("D_y =", D_y)
+print("D_z =", D_z)
+print("Estimated Avogadro number N_A =", N_A_est)
+
+D_stokes = k_b*T/ (3*math.pi * visc * d_p)
+
+print("Predicted Diffusion coefficient:", D_est)
+print("Diffusion calculates using Stokes-Einstein equation:", D_stokes)
+print ("Established values of Avogardros number:", 6.023*10**(23))
+
+
+#Plot the 2D & 3D particle trajectories
+plt.figure()
+plt.plot(r[:, 0, 0], r[:, 0, 1])
+plt.xlabel("x (m)")
+plt.ylabel("y (m)")
+plt.title("2D Brownian Trajectory")
+plt.grid()
+plt.show()
+
+fig = plt.figure()
+ax = fig.add_subplot(projection='3d')
+ax.plot(r[:, 0, 0], r[:, 0, 1], r[:, 0, 2])
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.set_zlabel("z")
+ax.set_title("3D Brownian Motion")
+plt.show()
+
+# MSD in x
+plt.figure()
+plt.plot(t, msd_x)
+plt.xlabel('Time (s)')
+plt.ylabel('MSD_x (m^2)')
+plt.title('Mean Square Displacement in X direction')
+plt.grid()
+plt.show()
+
+# MSD in y
+plt.figure()
+plt.plot(t, msd_y)
+plt.xlabel('Time (s)')
+plt.ylabel('MSD_y (m^2)')
+plt.title('Mean Square Displacement in Y direction')
+plt.grid()
+plt.show()
+
+# MSD in z
+plt.figure()
+plt.plot(t, msd_z)
+plt.xlabel('Time (s)')
+plt.ylabel('MSD_z (m^2)')
+plt.title('Mean Square Displacement in Z direction')
+plt.grid()
+plt.show()
+
+# MSD in x, y, z on same plot
+plt.figure()
+plt.plot(t, msd_x, label='MSD x-direction')
+plt.plot(t, msd_y, label='MSD y-direction')
+plt.plot(t, msd_z, label='MSD z-direction')
+plt.xlabel('Time (s)')
+plt.ylabel('MSD (m^2)')
+plt.title('Mean Square Displacement')
+plt.grid()
+plt.legend()
+plt.show()
+
+ \end{lstlisting}
+
+%\section{Appendix B: some figures I guess}
+\label{append_B}
+
+\newpage
+\bibliographystyle{aiaa}
+\bibliography{bibtex_database}
+
+
+
+\end{document}

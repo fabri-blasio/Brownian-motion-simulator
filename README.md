@@ -2,6 +2,8 @@
 
 An interactive web-based simulator for modeling the Brownian diffusion of aircraft engine soot particles using **Langevin dynamics**.
 
+Test it out here: [Brownian Motion Simulator](https://brownian-motion-simulator.vercel.app/)
+
 ![Brownian Motion](https://img.shields.io/badge/Physics-Brownian%20Motion-6ee7b7?style=flat-square)
 ![Vite](https://img.shields.io/badge/Built%20with-Vite-646cff?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
